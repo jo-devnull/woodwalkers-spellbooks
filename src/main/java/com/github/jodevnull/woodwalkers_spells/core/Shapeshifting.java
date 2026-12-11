@@ -2,6 +2,7 @@ package com.github.jodevnull.woodwalkers_spells.core;
 
 import com.github.jodevnull.woodwalkers_spells.EffectRegistry;
 import com.github.jodevnull.woodwalkers_spells.WoodwalkersSpellBooks;
+import com.github.jodevnull.woodwalkers_spells.config.Config;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -55,8 +56,7 @@ public class Shapeshifting
     }
 
     public static int getShapeshiftDuration(int spellLevel) {
-        List<Integer> durations = Config.spellDuration.get();
-        return durations.get(Math.max(0, Math.min(spellLevel - 1, durations.size())));
+        return Config.forLevel(spellLevel).getDuration();
     }
 
     public static boolean infinitySpell(ServerPlayer player) {
@@ -65,5 +65,9 @@ public class Shapeshifting
 
     public static MutableComponent errorMessage(String name) {
         return Component.translatable(name).withStyle(style -> style.withColor(0xFF3333));
+    }
+
+    public static boolean checkMobTier(int spellLevel, LivingEntity target) {
+        return Config.forLevel(spellLevel).getMobTier().test(target);
     }
 }

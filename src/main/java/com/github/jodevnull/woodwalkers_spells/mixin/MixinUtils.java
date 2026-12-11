@@ -1,6 +1,6 @@
 package com.github.jodevnull.woodwalkers_spells.mixin;
 
-import com.github.jodevnull.woodwalkers_spells.core.Config;
+import com.github.jodevnull.woodwalkers_spells.config.Config;
 import com.github.jodevnull.woodwalkers_spells.core.Shapeshifting;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
