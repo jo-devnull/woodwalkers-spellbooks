@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:warden",
+
+    {
+      "id": "#forge:bosses",
+      "required": false
+    },
+
+    {
+      "id": "#c:bosses",
+      "required": false
+    },
+
+    {
+      "id": "#minecraft:bosses",
+      "required": false
+    }
+  ]
+}

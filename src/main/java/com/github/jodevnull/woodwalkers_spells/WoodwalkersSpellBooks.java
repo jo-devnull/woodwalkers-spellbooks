@@ -1,12 +1,17 @@
 package com.github.jodevnull.woodwalkers_spells;
 
-import com.github.jodevnull.woodwalkers_spells.core.Config;
+import com.github.jodevnull.woodwalkers_spells.config.Config;
 import com.github.jodevnull.woodwalkers_spells.core.Shapeshifting;
 import com.mojang.logging.LogUtils;
 import io.redspace.ironsspellbooks.api.events.SpellPreCastEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -22,6 +27,10 @@ public class WoodwalkersSpellBooks
 {
     public static final String MODID = "woodwalkers_spellbooks";
     public static final Logger LOGGER = LogUtils.getLogger();
+
+    public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE,
+        ResourceLocation.fromNamespaceAndPath(MODID, "bosses")
+    );
 
     public WoodwalkersSpellBooks(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.mSpec, "woodwalkers-spellbooks.toml");

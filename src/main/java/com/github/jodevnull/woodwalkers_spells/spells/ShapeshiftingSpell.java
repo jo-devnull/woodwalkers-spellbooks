@@ -1,7 +1,8 @@
 package com.github.jodevnull.woodwalkers_spells.spells;
 
-import com.github.jodevnull.woodwalkers_spells.core.Config;
+import com.github.jodevnull.woodwalkers_spells.config.Config;
 import com.github.jodevnull.woodwalkers_spells.WoodwalkersSpellBooks;
+import com.github.jodevnull.woodwalkers_spells.config.ConfigLevelEntry;
 import com.github.jodevnull.woodwalkers_spells.core.Shapeshifting;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
@@ -38,12 +39,14 @@ public class ShapeshiftingSpell extends AbstractSpell
 
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
-        int duration = Shapeshifting.getShapeshiftDuration(spellLevel);
-        int xpNeeded = getRequiredXPlevel(spellLevel);
+        final int duration = Shapeshifting.getShapeshiftDuration(spellLevel);
+        final int xpNeeded = getRequiredXPlevel(spellLevel);
+        final var mobTier = Config.forLevel(spellLevel).getMobTier().getTranslatable();
 
         return List.of(
             Component.translatable("ui.woodwalkers_spellbooks.xp_required", xpNeeded),
-            Component.translatable("ui.woodwalkers_spellbooks.spell_duration", duration)
+            Component.translatable("ui.woodwalkers_spellbooks.spell_duration", duration),
+            Component.translatable("ui.woodwalkers_spellbooks.mob_tier_type", mobTier)
         );
     }
 
@@ -101,9 +104,18 @@ public class ShapeshiftingSpell extends AbstractSpell
                         player.sendSystemMessage(errorMessage("ui.woodwalkers_spellbooks.not_enough_xp"), true);
                 }
 
-                if (canCast)
-                    Utils.preCastTargetHelper(level, entity, playerMagicData, this, 16, .25f, false);
+                if (canCast) {
+                    if (Shapeshifting.checkMobTier(spellLevel, target)) {
+                        Utils.preCastTargetHelper(level, entity, playerMagicData, this, 16, .25f, false);
+                    } else {
+                        final var error = Component.translatable("ui.woodwalkers_spellbooks.weak_spell",
+                            ConfigLevelEntry.MobTargetTier.from(target).getTranslatable()
+                        ).withStyle(style -> style.withColor(0xFF3333));
 
+                        player.sendSystemMessage(error, true);
+                        canCast = false;
+                    }
+                }
             } else if (!hasSecondShape(player)) {
                 canCast = false;
                 player.sendSystemMessage(errorMessage("ui.woodwalkers_spellbooks.cant_shapeshift"), true);
@@ -152,7 +164,7 @@ public class ShapeshiftingSpell extends AbstractSpell
     }
 
     static int getRequiredXPlevel(int spellLevel) {
-        return Config.xpLevelCost.get().get(spellLevel - 1);
+        return Config.forLevel(spellLevel).getXpCost();
     }
 
     static boolean needsXp(ServerPlayer player) {
